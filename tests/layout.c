@@ -155,7 +155,7 @@ int main(void)
 		"a press on one that can't be switched to is not taken");
 
 	/* As in digitalClock, pixel for pixel; mix(bg, fg, 0.6) was 4.38:1. */
-	expect(xc_dim == 0x3c3c3c, "dim on the default face: 3c3c3c, at least 4.5:1");
+	expect(xc_dim == 0x4e4e4e, "dim on the default face: 4e4e4e, at least 4.5:1");
 
 	/* text_centred() puts the text at the left of a box maxw wide: a right-to-left
 	 * name must start there too, not at its right end. */
@@ -182,43 +182,51 @@ int main(void)
 	ws_name(&pool[0], NULL, "1");
 	expect(!strcmp(pool[0].name, "1"), "a short name is taken as it is");
 
-	/* The text colours from mwmrc, as mwc's titles take them. A line too long for
-	 * the reader ends in what looks like a setting: it must not count. */
+	/* The colours from mwmrc, as mtk reads them for all of mwc's clients. A line
+	 * too long for the reader ends in what looks like a setting: it must not
+	 * count. */
 	char dir[] = "/tmp/dc-layout-XXXXXX";
-	if (mkdtemp(dir)) {
-		char path[PATH_MAX];
-		snprintf(path, sizeof path, "%s/mwc", dir);
-		mkdir(path, 0700);
-		snprintf(path, sizeof path, "%s/mwc/mwmrc", dir);
-		FILE *f = fopen(path, "w");
-		fprintf(f, "Mwm*foreground: #112233\nMwm*activeForeground: rgb:44/55/66\n");
-		fprintf(f, "Mwm*menu: %*s\n", 600, "Mwm*background: #ff0000");
-		fprintf(f, "Mwm*activeBackground: %*s\n", 600, "#123456");
-		/* The last foreground is too long to keep: as in mwc, it wins and is no
-		 * colour, so the text is black on the default face again. */
-		fprintf(f, "Mwm*foreground: #%0300d\n", 0);
-		fclose(f);
-		setenv("XDG_CONFIG_HOME", dir, 1);
-		theme_init();
-		expect(xc_fg == 0x000000, "a too long last value counts as none, as in mwc");
-		expect(xc_sel_fg == 0x445566, "Mwm*activeForeground on the current one");
-		expect(theme.inactive.bg == 0xaaaaaa, "the tail of a too long line is no setting");
-		expect(theme.active.bg == 0x123456, "a long line is still a setting");
-		unlink(path);
-		snprintf(path, sizeof path, "%s/mwc", dir);
-		rmdir(path);
-		rmdir(dir);
-	}
-	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
+	char rcdir[PATH_MAX], rcpath[PATH_MAX];
+	expect(mkdtemp(dir) != NULL, "a directory for the mwmrc");
+	snprintf(rcdir, sizeof rcdir, "%s/mwc", dir);
+	mkdir(rcdir, 0700);
+	snprintf(rcpath, sizeof rcpath, "%s/mwc/mwmrc", dir);
+	setenv("XDG_CONFIG_HOME", dir, 1);
+	FILE *f = fopen(rcpath, "w");
+	fprintf(f, "Mwm*textForeground: #112233\nMwm*activeForeground: rgb:44/55/66\n");
+	fprintf(f, "Mwm*menu: %*s\n", 600, "Mwm*basicBackground: #ff0000");
+	fprintf(f, "Mwm*activeBackground: %*s\n", 600, "#e0e0e0");
+	/* The last text colour is too long to keep: as in mwc, it wins and is no
+	 * colour, so the text is black on the default face again. */
+	fprintf(f, "Mwm*textForeground: #%0300d\n", 0);
+	fclose(f);
 	theme_init();
-	expect(xc_sel_fg == 0x000000, "without it, black on mwc's light stone, as Motif picks");
-	/* #8a0303 has 4.31:1 on the grey: moved towards black as far as 4.5:1 needs. */
-	expect(xc_err == 0x830303, "the default look's red reads");
-	/* The text as Motif picks it, as mwc's titles. The dimmed text reads at least as
-	 * well: 4.5:1, or the text's own where that is less; the error at 4.5:1 whatever
-	 * the text has. Attention is a face of
-	 * deskControl's own, at 4.5:1. All greys and some hues, as background and as
-	 * active colour. */
+	expect(xc_fg == 0x000000, "a too long last value counts as none, as in mwc");
+	expect(xc_sel_fg == 0x445566, "Mwm*activeForeground on the current one");
+	expect(theme.inactive.bg == 0xc4c4c4, "the tail of a too long line is no setting");
+	expect(theme.active.bg == 0xe0e0e0, "a long line is still a setting");
+	unlink(rcpath);
+
+	theme_init();
+	expect(theme.inactive.bg == 0xc4c4c4 && xc_fg == 0x000000,
+		"without it, black on mtk's #c4c4c4");
+	expect(xc_sel_fg == 0xffffff, "and white on mwc's blue, as Motif picks");
+	expect(xc_err == 0x8a0303, "the default look's red reads as it is");
+	/* The frames' grey and title text are mwc's alone. */
+	setenv("MWC_INACTIVE", "#303030", 1);
+	f = fopen(rcpath, "w");
+	fprintf(f, "Mwm*background: #102030\nMwm*foreground: #ffffff\n");
+	fclose(f);
+	theme_init();
+	expect(theme.inactive.bg == 0xc4c4c4 && xc_fg == 0x000000,
+		"MWC_INACTIVE, Mwm*background and Mwm*foreground leave the face");
+	unsetenv("MWC_INACTIVE");
+
+	/* On a face that is set the text is the better of black and white, and so
+	 * on the current one. The dimmed text reads at least as well: 4.5:1, or the
+	 * text's own where that is less; the error at 4.5:1 whatever the text has.
+	 * Attention is a face of deskControl's own, at 4.5:1. All greys and some
+	 * hues, as face and as active colour. */
 	static const uint32_t hues[] = { 0x008080, 0x808000, 0x800000, 0x000080,
 		0x7387ad, 0xaeb2c3, 0x336699, 0xff0000, 0x00ff00, 0x0000ff };
 	int n_hues = sizeof hues / sizeof *hues, short_of = 0;
@@ -227,13 +235,16 @@ int main(void)
 		uint32_t c = i < 256 ? (uint32_t)i * 0x010101 : hues[i - 256];
 		char hex[8];
 		snprintf(hex, sizeof hex, "#%06x", c);
-		setenv("MWC_INACTIVE", hex, 1);
+		f = fopen(rcpath, "w");
+		fprintf(f, "Mwm*basicBackground: %s\n", hex);
+		fclose(f);
 		setenv("MWC_ACTIVE", hex, 1);
 		theme_init();
 		uint32_t bg = theme.inactive.bg;
 		float need = MIN(4.5f, mtk_contrast_ratio(bg, xc_fg));
-		const char *bad = xc_fg != mtk_text_color(bg) ? "text" :
-			xc_sel_fg != mtk_text_color(theme.active.bg) ? "the current one" :
+		const char *bad = bg != c ? "face" :
+			xc_fg != mtk_best_contrast(bg) ? "text" :
+			xc_sel_fg != mtk_best_contrast(theme.active.bg) ? "the current one" :
 			mtk_contrast_ratio(bg, xc_dim) < need ? "dim text" :
 			mtk_contrast_ratio(bg, xc_err) < 4.5f ? "the error" :
 			mtk_contrast_ratio(px_urgent, xc_urgent_fg) < 4.5f ? "attention" :
@@ -242,21 +253,24 @@ int main(void)
 		if (bad && !short_of++)
 			snprintf(what, sizeof what, ", first %s on %s", bad, hex);
 	}
-	unsetenv("MWC_INACTIVE");
 	unsetenv("MWC_ACTIVE");
 	char line[200];
-	snprintf(line, sizeof line, "every text as Motif has it, or readable (%d short%s)",
-		short_of, what);
+	snprintf(line, sizeof line, "every text readable (%d short%s)", short_of, what);
 	expect(!short_of, line);
 
-	setenv("MWC_INACTIVE", "#303030", 1);
+	f = fopen(rcpath, "w");
+	fprintf(f, "Mwm*basicBackground: #303030\n");
+	fclose(f);
 	setenv("MWC_ACTIVE", "rgb:a/b/c", 1);
 	theme_init();
 	expect(theme.inactive.bg == 0x303030 && xc_fg == 0xffffff,
-		"MWC_INACTIVE: dark, white text");
+		"Mwm*basicBackground: dark, white text");
 	expect(theme.active.bg == 0xaabbcc, "MWC_ACTIVE, rgb: with one digit");
-	unsetenv("MWC_INACTIVE");
 	unsetenv("MWC_ACTIVE");
+	unlink(rcpath);
+	rmdir(rcdir);
+	rmdir(dir);
+	setenv("XDG_CONFIG_HOME", "/nonexistent", 1);
 
 	/* Without a button the placeholder spans the inside, and text_centred() cuts
 	 * what is wider than that: the window must be wide enough for all of it. */

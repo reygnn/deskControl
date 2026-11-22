@@ -76,11 +76,12 @@ let be switched to are dimmed, and the arrows, the wheel, Home and End pass over
 
 | Variable | Default | |
 |---|---|---|
-| `MWC_INACTIVE`, `MWC_ACTIVE` | `#aaaaaa`, `#c6c1aa` | background, current desktop and border with the keyboard |
+| `MWC_ACTIVE` | `#2e5a8c` | current desktop and border with the keyboard |
 
-Without the variables it reads `Mwm*background` and `Mwm*activeBackground` from
-`~/.config/mwc/mwmrc`, else the Motif defaults. The labels take `Mwm*foreground` and
-`Mwm*activeForeground` from there, else black or white as Motif picks it, as mwc does.
+The colours are mtk's, the same for all of mwc's clients: the face is
+`Mwm*basicBackground` with `Mwm*textForeground` from `~/.config/mwc/mwmrc`, else
+`#c4c4c4` with black; the current desktop `Mwm*activeBackground` with
+`Mwm*activeForeground`, else black or white. The labels have 4.5:1 at least.
 
 The font is fixed as DejaVu Sans 10, the same in deskControl, pulseControl, osDisplay
 and digitalClock, so the four are as high as each other in the dock. Without it

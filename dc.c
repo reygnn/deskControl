@@ -7,10 +7,11 @@
  * it works with any compositor that offers it: one button per workspace, in their
  * order, in two rows. The current one is pushed in, in the active colour; one with
  * a window that wants attention is marked. It follows when something else
- * switches. It reads the same colours as mwc: MWC_INACTIVE / MWC_ACTIVE from the
- * environment, else Mwm*background and Mwm*activeBackground from
- * ~/.config/mwc/mwmrc, else the Motif defaults. The text takes Mwm*foreground and
- * Mwm*activeForeground, else black or white as Motif picks it.
+ * switches. Its colours are mtk's, the same for all of mwc's clients: the face is
+ * Mwm*basicBackground with Mwm*textForeground from ~/.config/mwc/mwmrc, else
+ * #c4c4c4 with black; the current desktop MWC_ACTIVE, else Mwm*activeBackground,
+ * else #2e5a8c, with Mwm*activeForeground, else black or white. The amber of a
+ * desktop that wants attention is its own: mtk has none.
  *
  * It asks for no server-side decoration and draws only mwm's thin border, which
  * takes the active colour while it has the keyboard, as mwc's frames do.
@@ -607,7 +608,7 @@ int main(int argc, char **argv)
 			printf("deskControl %s\n", DESKCONTROL_VERSION);
 		else
 			fprintf(help ? stdout : stderr, "usage: deskControl [-v]\n"
-				"Environment: MWC_INACTIVE, MWC_ACTIVE.\n");
+				"Environment: MWC_ACTIVE.\n");
 		/* A full disk or a closed stdout is no success: fully buffered, the
 		 * write only fails here. */
 		if (fflush(stdout) == EOF || ferror(stdout)) {

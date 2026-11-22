@@ -38,9 +38,9 @@ export DC_FONT="Sans 20"
 : >"$DC_LOG"
 SHOT=$SMOKE_DIR/ui.png
 ERR_SHOT=$DC_DIR/build/ui-last.png
-BG=aaaaaa      # mwc's default background, IRIX Base: the buttons' face
-SEL=c6c1aa     # activeBackground: the current desktop
-URGENT=e6a333  # the background mixed 70 % towards amber
+BG=c4c4c4      # mtk's default face, mwc's client palette: the buttons' face
+SEL=2e5a8c     # activeBackground: the current desktop
+URGENT=edab3b  # the face mixed 70 % towards amber
 
 mkdir -p "$XDG_CONFIG_HOME/mwc"
 printf 'Mwm*deskControl*allDesktops: true\nMwm*deskControl*geometry: -0+0\n' \
@@ -156,7 +156,7 @@ ink_is() { # description button rrggbb-wanted rrggbb-not
 	cp "$SHOT" "$ERR_SHOT" 2>/dev/null
 	fail "$1: button $2 has $yes pixels near $3 and $no near $4 (screenshot in $ERR_SHOT)"
 }
-ink_is "the current desktop's label is black, as in mwc" 1 000000 ffffff
+ink_is "the current desktop's label is white on mwc's blue, as Motif picks" 1 ffffff 000000
 
 # ---- the mouse ----------------------------------------------------------------------
 

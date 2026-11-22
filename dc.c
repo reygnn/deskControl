@@ -10,8 +10,8 @@
  * switches. Its colours are mtk's, the same for all of mwc's clients: the face is
  * Mwm*basicBackground with Mwm*textForeground from ~/.config/mwc/mwmrc, else
  * #c4c4c4 with black; the current desktop MWC_ACTIVE, else Mwm*activeBackground,
- * else #2e5a8c, with Mwm*activeForeground, else black or white. The amber of a
- * desktop that wants attention is its own: mtk has none.
+ * else #2e5a8c, with Mwm*activeForeground, else black or white; a desktop that
+ * wants attention mtk's amber. None of its own.
  *
  * It asks for no server-side decoration and draws only mwm's thin border, which
  * takes the active colour while it has the keyboard, as mwc's frames do.
@@ -104,15 +104,14 @@ static void redraw(void)
 static void theme_init(void)
 {
 	mtk_theme_load(&theme);
-	uint32_t bg = theme.inactive.bg;
-	/* Text as mwc's titles: the resource if set, else as Motif picks it. */
+	/* All of them mtk's, as for all mwc's clients: deskControl sets no colours
+	 * of its own. */
 	xc_fg = theme.inactive.fg;
 	xc_sel_fg = theme.active.fg;
 	xc_dim = theme.dim;
-	/* Attention: amber, as far from both of them as it gets. mwc has no such face
-	 * and no text colour for it: black or white by WCAG, dimmed on it. */
-	px_urgent = mtk_mix(bg, 0xffa000, 0.7f);
-	xc_urgent_fg = mtk_best_contrast(px_urgent);
+	/* Attention: mtk's amber, dimmed on it as on the face. */
+	px_urgent = theme.urgent.bg;
+	xc_urgent_fg = theme.urgent.fg;
 	xc_urgent_dim = mtk_dimmed(px_urgent, xc_urgent_fg);
 	/* mtk's, as for all mwc's clients: a red at 4.5:1 on any bg. */
 	xc_err = theme.err;

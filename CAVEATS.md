@@ -29,12 +29,6 @@ a viewport shows it at its size over the scale. Without wp_viewporter it gets th
 largest buffer scale that does divide it and is that much larger than elsewhere.
 
 
-## Colours
-
-The amber of a desktop that wants attention is deskControl's own, as mtk has no such
-colour; it keeps 4.5:1.
-
-
 ## Tests
 
 mwc has four desktops, so `tests/ui.sh` sees only 1 2 over 3 4. Other numbers are

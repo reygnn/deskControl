@@ -51,8 +51,8 @@ Two rows of buttons in the order of the desktops, 1 2 over 3 4, 1 2 3 over 4 5, 
 as pulseControl and digitalClock so the three line up in the dock. A single desktop
 gets one button in the middle, which does nothing. The current desktop is pushed in, in
 the active colour, also after a switch from elsewhere; one with a window that wants
-attention is amber. Only mwm's thin border, in the active colour while deskControl has
-the keyboard. The colours are mwc's, see Configuration.
+attention is mtk's amber. Only mwm's thin border, in the active colour while deskControl has
+the keyboard. The colours are mtk's, see Configuration.
 
 
 ## Keys

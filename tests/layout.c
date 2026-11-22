@@ -212,6 +212,8 @@ int main(void)
 		"without it, black on mtk's #c4c4c4");
 	expect(xc_sel_fg == 0xffffff, "and white on mwc's blue, as Motif picks");
 	expect(xc_err == 0x8a0303, "the default look's red reads as it is");
+	expect(px_urgent == theme.urgent.bg && px_urgent == 0xedab3b &&
+		xc_urgent_fg == theme.urgent.fg, "attention is mtk's amber");
 	/* The frames' grey and title text are mwc's alone. */
 	setenv("MWC_INACTIVE", "#303030", 1);
 	f = fopen(rcpath, "w");
@@ -225,7 +227,7 @@ int main(void)
 	/* On a face that is set the text is the better of black and white, and so
 	 * on the current one. The dimmed text reads at least as well: 4.5:1, or the
 	 * text's own where that is less; the error at 4.5:1 whatever the text has.
-	 * Attention is a face of deskControl's own, at 4.5:1. All greys and some
+	 * Attention, mtk's amber, at 4.5:1. All greys and some
 	 * hues, as face and as active colour. */
 	static const uint32_t hues[] = { 0x008080, 0x808000, 0x800000, 0x000080,
 		0x7387ad, 0xaeb2c3, 0x336699, 0xff0000, 0x00ff00, 0x0000ff };

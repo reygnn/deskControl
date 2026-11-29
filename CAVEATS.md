@@ -1,6 +1,7 @@
 # Caveats
 
-Limits of deskControl that are known and left as they are.
+Decisions in deskControl's code where no clear rule says what is right. What goes wrong,
+in deskControl or outside it, is in BUGS.md.
 
 
 ## Layout
@@ -12,11 +13,6 @@ The keys walk the desktops in their order, not the grid: Down goes to the next o
 to the one below.
 
 Only the first nine desktops have a number key, and at most 32 get a button.
-
-It knows one workspace group, as mwc sends it. A compositor with several, such as one
-per output, gets all their desktops in one set of buttons, ordered by coordinates that
-are only unique within a group: the groups are mixed, and each group's current desktop
-shows as current.
 
 It draws at the integer scale the compositor asks for with wl_compositor 6. A
 fractional scale is drawn at the next integer and scaled down by the compositor; an

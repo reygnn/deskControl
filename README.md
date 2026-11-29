@@ -92,7 +92,7 @@ fontconfig picks another font, and deskControl says so on stderr.
 
 deskControl is developed with Claude (Anthropic) as a coding assistant. I set the scope
 and the design and review the changes; Claude writes most of the code and the tests, see
-Testing. Known limits are written down in CAVEATS.
+Testing. Known bugs are written down in BUGS, decisions in CAVEATS.
 
 
 ## Testing
